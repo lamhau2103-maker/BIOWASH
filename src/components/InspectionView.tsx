@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
-  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -181,7 +180,6 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [loadingDraft, setLoadingDraft] = useState(false);
   const [savingItemId, setSavingItemId] = useState<string | null>(null);
-  const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
   // Dynamic groups from checklist_groups table + checklist_items
   const [dbGroups, setDbGroups] = useState<ChecklistGroup[]>([]);
@@ -494,28 +492,6 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
 
     setItemDrafts((prev) => ({ ...prev, [item.id]: nextDraft }));
     await persistItemDraft(item, nextDraft);
-  };
-
-  const handleUploadItemPhoto = async (item: ChecklistItem, file: File) => {
-    if (!canWrite) return;
-    setUploadingItemId(item.id);
-    try {
-      const ext = file.name.split('.').pop() || 'jpg';
-      const url = await repository.uploadEvidenceFile(file, 'photos', ext);
-      const current = itemDrafts[item.id];
-      if (!current) return;
-      const updated: LocalItemDraft = {
-        ...current,
-        photo_urls: [...current.photo_urls, url],
-      };
-      setItemDrafts((prev) => ({ ...prev, [item.id]: updated }));
-      await persistItemDraft(item, updated);
-      onShowToast('Đã tải ảnh minh chứng lên hệ thống');
-    } catch (err) {
-      onShowToast(err instanceof Error ? err.message : 'Lỗi tải ảnh minh chứng.');
-    } finally {
-      setUploadingItemId(null);
-    }
   };
 
   // YÊU CẦU 1: Thêm nhanh hạng mục ngay tại hiện trường (không giới hạn số tiêu đề lớn + tạo tiêu đề lớn mới)
@@ -872,13 +848,13 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
   const handleCompleteInspection = async () => {
     if (!draftInspection || !currentSite || !canWrite) return;
 
-    // Validate all fail items have either photo or note
+    // Validate all fail items have a descriptive note
     for (const item of siteActiveItems) {
       const d = itemDrafts[item.id];
       if (d?.status === 'fail') {
-        if (d.photo_urls.length === 0 && !d.note.trim()) {
+        if (!d.note.trim()) {
           onShowToast(
-            `Hạng mục Không đạt "${item.title}" bắt buộc phải chụp ảnh hoặc nhập ghi chú!`
+            `Hạng mục Không đạt "${item.title}" bắt buộc phải nhập ghi chú mô tả lỗi!`
           );
           return;
         }
@@ -1031,27 +1007,6 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
     onRefresh();
   };
 
-  const handleUploadWashStepPhoto = async (stepIndex: number, file: File) => {
-    if (!activeWash || !canWrite) return;
-    setWashBusy(true);
-    try {
-      const ext = file.name.split('.').pop() || 'jpg';
-      const url = await repository.uploadEvidenceFile(file, 'photos', ext);
-      const updated = [...washSteps];
-      updated[stepIndex] = {
-        ...updated[stepIndex],
-        photo_urls: [...updated[stepIndex].photo_urls, url],
-      };
-      setWashSteps(updated);
-      await repository.updateVehicleWash(activeWash.id, { steps: updated });
-      onShowToast('Đã lưu ảnh minh chứng bước rửa xe');
-    } catch (err) {
-      onShowToast(err instanceof Error ? err.message : 'Lỗi tải ảnh.');
-    } finally {
-      setWashBusy(false);
-    }
-  };
-
   const handleFinishVehicleWash = async (finalResult: 'dat' | 'khong_dat') => {
     if (!activeWash || !canWrite) return;
     const now = new Date().toISOString();
@@ -1169,14 +1124,14 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
         </div>
 
         {/* Mode Segmented Control */}
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-950/60 border border-slate-300/50 dark:border-white/10">
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl glass-tab-tray self-start">
           <button
             type="button"
             onClick={() => setMode('dieu_kien')}
-            className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap shrink-0 ${
+            className={`min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap shrink-0 ${
               mode === 'dieu_kien'
-                ? 'bg-teal-600 text-white shadow-md'
-                : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                ? 'glass-tab-active'
+                : 'glass-tab-idle'
             }`}
           >
             Checklist Điều Kiện Điểm
@@ -1184,10 +1139,10 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
           <button
             type="button"
             onClick={() => setMode('tung_xe')}
-            className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            className={`min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               mode === 'tung_xe'
-                ? 'bg-teal-600 text-white shadow-md'
-                : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                ? 'glass-tab-active'
+                : 'glass-tab-idle'
             }`}
           >
             <Truck className="w-4 h-4" />
@@ -1240,9 +1195,9 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                 </span>
               </div>
             </div>
-            <div className="w-full h-2.5 rounded-full bg-slate-300/60 dark:bg-white/10 overflow-hidden">
+            <div className="w-full h-3 rounded-full glossy-progress-track overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-300"
+                className="h-full glossy-progress-fill-emerald rounded-full transition-all duration-300"
                 style={{ width: `${stats.progressPct}%` }}
               />
             </div>
@@ -1684,7 +1639,7 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                                   {draft?.status === 'fail' && (
                                     <div className="rounded-2xl bg-rose-500/10 border border-rose-400/30 p-3.5 space-y-3">
                                       <div className="text-xs font-bold text-rose-700 dark:text-rose-300">
-                                        Bắt buộc: Chụp ảnh minh chứng hoặc ghi chú lỗi, chọn mức độ & giao người khắc phục
+                                        Bắt buộc: Nhập ghi chú mô tả lỗi, chọn mức độ & giao người khắc phục
                                       </div>
 
                                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1766,7 +1721,7 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                                         </div>
                                       </div>
 
-                                      <div className="flex flex-col sm:flex-row gap-2.5">
+                                      <div>
                                         <input
                                           type="text"
                                           disabled={!canWrite}
@@ -1780,44 +1735,9 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                                           }}
                                           onBlur={() => persistItemDraft(item, draft)}
                                           placeholder="Mô tả chi tiết lỗi phát hiện tại hiện trường..."
-                                          className="flex-1 min-h-[48px] px-3.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-rose-400/40 text-sm"
+                                          className="w-full min-h-[48px] px-3.5 rounded-xl bg-white border border-rose-300 text-sm text-slate-900"
                                         />
-
-                                        {canWrite && (
-                                          <label className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                            <Camera className="w-4 h-4" />
-                                            <span>
-                                              {uploadingItemId === item.id
-                                                ? 'Đang tải ảnh...'
-                                                : 'Chụp ảnh minh chứng'}
-                                            </span>
-                                            <input
-                                              type="file"
-                                              accept="image/*"
-                                              capture="environment"
-                                              className="hidden"
-                                              onChange={(e) => {
-                                                const f = e.target.files?.[0];
-                                                if (f) handleUploadItemPhoto(item, f);
-                                              }}
-                                            />
-                                          </label>
-                                        )}
                                       </div>
-
-                                      {draft.photo_urls.length > 0 && (
-                                        <div className="flex flex-wrap gap-2 pt-1">
-                                          {draft.photo_urls.map((url, pIdx) => (
-                                            <img
-                                              key={pIdx}
-                                              src={url}
-                                              alt="Ảnh minh chứng"
-                                              referrerPolicy="no-referrer"
-                                              className="w-20 h-20 rounded-xl object-cover border border-white/30"
-                                            />
-                                          ))}
-                                        </div>
-                                      )}
                                     </div>
                                   )}
                                 </div>
@@ -2278,7 +2198,7 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                             </div>
                           )}
 
-                          <div className="flex flex-col sm:flex-row gap-2.5">
+                          <div>
                             <input
                               type="text"
                               disabled={!isInProgress || !canWrite}
@@ -2289,40 +2209,9 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                                 setWashSteps(updated);
                               }}
                               placeholder="Ghi chú bước thực hiện..."
-                              className="flex-1 min-h-[48px] px-3.5 rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-300 dark:border-white/20 text-sm"
+                              className="w-full min-h-[48px] px-3.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900"
                             />
-
-                            {isInProgress && canWrite && (
-                              <label className="min-h-[48px] px-4 rounded-xl bg-cyan-600/20 border border-cyan-400/40 text-cyan-800 dark:text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-                                <Camera className="w-4 h-4" />
-                                <span>Chụp ảnh bước {st.step_number}</span>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  capture="environment"
-                                  className="hidden"
-                                  onChange={(e) => {
-                                    const f = e.target.files?.[0];
-                                    if (f) handleUploadWashStepPhoto(idx, f);
-                                  }}
-                                />
-                              </label>
-                            )}
                           </div>
-
-                          {st.photo_urls.length > 0 && (
-                            <div className="flex flex-wrap gap-2">
-                              {st.photo_urls.map((u, i) => (
-                                <img
-                                  key={i}
-                                  src={u}
-                                  alt={`Bước ${st.step_number}`}
-                                  referrerPolicy="no-referrer"
-                                  className="w-16 h-16 rounded-xl object-cover border border-white/20"
-                                />
-                              ))}
-                            </div>
-                          )}
 
                           {isInProgress && st.step_number < 7 && canWrite && (
                             <div className="flex justify-end">

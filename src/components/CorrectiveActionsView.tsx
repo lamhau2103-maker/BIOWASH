@@ -200,7 +200,7 @@ export const CorrectiveActionsView: React.FC<CorrectiveActionsViewProps> = ({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Segmented Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/25 border border-white/55 backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl glass-tab-tray">
               {[
                 { id: 'all', label: 'Tất cả' },
                 { id: 'open', label: 'Mở' },
@@ -212,10 +212,10 @@ export const CorrectiveActionsView: React.FC<CorrectiveActionsViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id as typeof statusFilter)}
-                  className={`min-h-[40px] px-3.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0 ${
+                  className={`min-h-[38px] px-3.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0 ${
                     statusFilter === tab.id
-                      ? 'btn-accent text-white shadow'
-                      : 'text-white/95 hover:bg-white/35'
+                      ? 'glass-tab-active'
+                      : 'glass-tab-idle'
                   }`}
                 >
                   {tab.label}

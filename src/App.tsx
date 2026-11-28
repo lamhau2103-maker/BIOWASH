@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
-  ShieldCheck,
   Wifi,
   WifiOff,
   X,
@@ -59,9 +58,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTabId>(uiPrefs.defaultTab || 'overview');
   const [selectedSiteId, setSelectedSiteId] = useState<string | null>(null);
   const [historySiteFilter, setHistorySiteFilter] = useState<string | null>(null);
+  const [actionsSiteFilter, setActionsSiteFilter] = useState<string | null>(null);
 
   // Modals & Legacy Sync State
   const [showSiteModal, setShowSiteModal] = useState(false);
+  const [initialEditSite, setInitialEditSite] = useState<Site | null>(null);
   const [managingItemsSite, setManagingItemsSite] = useState<Site | null>(null);
   const [showSqlModal, setShowSqlModal] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
@@ -230,96 +231,89 @@ export default function App() {
   const visibleNavItems = uiPrefs.navItems.filter((n) => n.visible).slice(0, 5);
 
   return (
-    <div className="biowash-mesh-bg w-full relative overflow-x-hidden text-white">
-      {/* Apple iOS / visionOS Ambient Silk Wallpaper Blobs (automatically hidden in power-saving mode) */}
-      <div className="mesh-blob pointer-events-none fixed -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-white/55 blur-3xl animate-float-slow" />
-      <div className="mesh-blob pointer-events-none fixed top-1/4 right-0 w-96 h-96 rounded-full bg-sky-300/45 blur-3xl animate-float-slow" />
-      <div className="mesh-blob pointer-events-none fixed bottom-6 left-1/4 w-[26rem] h-[26rem] rounded-full bg-indigo-200/40 blur-3xl animate-float-slow" />
-
+    <div className="biowash-mesh-bg w-full relative overflow-x-hidden text-slate-900">
       {/* Realtime / Sync Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 z-50 glass-panel px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-2xl border border-white/40 max-w-sm">
+        <div className="fixed bottom-24 md:bottom-6 right-4 z-50 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl border border-slate-700 max-w-sm">
           {toastMessage}
         </div>
       )}
 
-      {/* TOP NAVIGATION BAR (3-Zone Contract) */}
+      {/* TOP NAVIGATION BAR */}
       <header className="sticky top-0 z-30 glass-panel rounded-none border-x-0 border-t-0 px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Single-line Brand Wordmark */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-10 h-10 rounded-xl logo-3d-shimmer flex items-center justify-center p-1 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 min-w-0">
+          <div className="w-9 h-9 rounded-lg logo-3d-shimmer flex items-center justify-center p-1 shrink-0">
             <img
               src="/assets/aistudio/23-logo-thai-viet-corporation-removebg-preview__1__370dbc13.png"
-              alt="THÁI VIỆT CORPORATION Logo"
-              className="w-full h-full object-contain drop-shadow-sm"
+              alt="THAI VIET CORPORATION Logo"
+              className="w-full h-full object-contain"
             />
           </div>
           <div className="flex flex-col leading-tight shrink-0">
-            <span className="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap uppercase">
-              THÁI VIỆT CORPORATION
+            <span className="font-bold text-sm sm:text-[15px] tracking-tight whitespace-nowrap uppercase text-slate-900">
+              THAI VIET CORPORATION
             </span>
-            <span className="text-[10px] font-semibold text-white/80 hidden lg:inline whitespace-nowrap uppercase tracking-wider">
-              HỆ THỐNG GIÁM SÁT AN TOÀN SINH HỌC ĐIỂM RỬA XE
+            <span className="text-[11px] font-medium text-slate-500 hidden lg:inline whitespace-nowrap">
+              Giám Sát An Toàn Sinh Học & Sát Khuẩn
             </span>
           </div>
         </div>
 
         {/* Zone 2: Live Connection Status & User Profile */}
-        <div className="flex items-center gap-3 sm:gap-5 text-xs overflow-hidden">
-          <div className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
+        <div className="flex items-center gap-3 sm:gap-4 text-xs overflow-hidden">
+          <div className="flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200/80">
             {isOnline ? (
               <>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <Wifi className="w-3.5 h-3.5 text-emerald-300 hidden sm:inline" />
-                <span className="font-bold text-emerald-200">Supabase Trực tuyến</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <Wifi className="w-3.5 h-3.5 text-emerald-600 hidden sm:inline" />
+                <span className="font-semibold text-emerald-700">Supabase Trực tuyến</span>
               </>
             ) : (
               <>
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <WifiOff className="w-3.5 h-3.5 text-amber-300" />
-                <span className="font-bold text-amber-200">
-                  Mất kết nối {pendingOfflineCount > 0 ? `(Chờ ĐB: ${pendingOfflineCount})` : ''}
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <WifiOff className="w-3.5 h-3.5 text-amber-600" />
+                <span className="font-semibold text-amber-700">
+                  Ngoại tuyến {pendingOfflineCount > 0 ? `(Chờ ĐB: ${pendingOfflineCount})` : ''}
                 </span>
               </>
             )}
           </div>
 
-          <span aria-hidden="true" className="text-white/40 hidden md:inline">
-            ·
-          </span>
-
-          <div className="hidden md:flex items-center gap-1.5 truncate">
-            <span className="font-bold truncate">{profile.full_name}</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-sky-200 font-bold uppercase">{profile.role}</span>
+          <div className="hidden md:flex items-center gap-1.5 truncate text-slate-700">
+            <span className="font-bold text-slate-900 truncate">{profile.full_name}</span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md font-bold uppercase text-[10px]">
+              {profile.role}
+            </span>
           </div>
         </div>
 
-        {/* Zone 3: Primary Actions (Sync Legacy Data to Supabase, SQL RLS, PWA Install, Logout) */}
+        {/* Zone 3: Primary Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={handleSyncLegacyData}
             disabled={isSyncingLegacy}
-            className="min-h-[40px] px-2.5 sm:px-3.5 rounded-xl glass-tool text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="min-h-[38px] px-2.5 sm:px-3 rounded-lg glass-tool text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 disabled:opacity-50"
             title="Đẩy dữ liệu hiện có trong trình duyệt (localStorage / bộ nhớ tạm) lên các bảng Supabase"
           >
-            <CloudUpload className="w-3.5 h-3.5 shrink-0" />
+            <CloudUpload className="w-3.5 h-3.5 text-sky-600 shrink-0" />
             <span className="hidden sm:inline">
               {isSyncingLegacy ? 'Đang đồng bộ...' : 'Đồng bộ dữ liệu cũ lên Supabase'}
             </span>
             <span className="sm:hidden">
-              {isSyncingLegacy ? 'Đang ĐB...' : 'Đồng bộ Supabase'}
+              {isSyncingLegacy ? 'Đang ĐB...' : 'Đồng bộ'}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowSqlModal(true)}
-            className="min-h-[40px] px-2.5 sm:px-3 rounded-xl glass-tool text-xs font-bold hidden xl:flex items-center gap-1.5 transition whitespace-nowrap shrink-0"
+            className="min-h-[38px] px-2.5 sm:px-3 rounded-lg glass-tool text-xs font-semibold hidden xl:flex items-center gap-1.5 transition whitespace-nowrap shrink-0"
             title="Xem mã SQL tạo bảng và Policy RLS trên Supabase"
           >
-            <Database className="w-3.5 h-3.5 shrink-0" />
+            <Database className="w-3.5 h-3.5 text-slate-600 shrink-0" />
             <span>SQL & RLS</span>
           </button>
 
@@ -329,7 +323,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleLogout()}
-            className="min-h-[40px] px-2.5 sm:px-3.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-white text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0"
+            className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Đăng xuất</span>
@@ -339,10 +333,10 @@ export default function App() {
 
       {/* ADAPTIVE WORKSPACE CONTAINER (max 1600px centered, 100dvh compliant) */}
       <div className="max-w-[1600px] mx-auto flex min-h-[calc(100dvh-3.5rem)]">
-        {/* TABLET (640-1024px): Left Glass Icon Rail */}
+        {/* TABLET (640-1024px): Left Icon Rail */}
         {deviceType === 'tablet' && (
           <aside className="w-20 shrink-0 p-2.5">
-            <div className="glass-card p-2 space-y-2 sticky top-18 flex flex-col items-center">
+            <div className="glass-card p-2 space-y-1.5 sticky top-18 flex flex-col items-center">
               {visibleNavItems.map((item) => {
                 const Icon = NAV_ICON_MAP[item.id];
                 const isActive = activeTab === item.id;
@@ -353,10 +347,10 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-14 min-h-[54px] rounded-2xl flex flex-col items-center justify-center relative transition ${
+                    className={`w-14 min-h-[54px] rounded-xl flex flex-col items-center justify-center relative transition ${
                       isActive
-                        ? 'btn-accent'
-                        : 'bg-white/15 border border-white/35 text-white/95 hover:bg-white/30'
+                        ? 'glass-tab-active'
+                        : 'glass-tool text-slate-700'
                     }`}
                     title={item.label}
                   >
@@ -365,7 +359,7 @@ export default function App() {
                       {item.label}
                     </span>
                     {badge !== undefined && (
-                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-mono font-bold px-1.5 rounded-full">
+                      <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-mono font-bold px-1.5 rounded-full">
                         {badge}
                       </span>
                     )}
@@ -376,17 +370,17 @@ export default function App() {
           </aside>
         )}
 
-        {/* LAPTOP / DESKTOP (>1024px): Collapsible Left Glass Sidebar */}
+        {/* LAPTOP / DESKTOP (>1024px): Collapsible Left Sidebar */}
         {deviceType === 'desktop' && (
           <aside
             className={`shrink-0 p-4 transition-all duration-200 ${
-              uiPrefs.sidebarCollapsed ? 'w-24' : 'w-64'
+              uiPrefs.sidebarCollapsed ? 'w-22' : 'w-60'
             }`}
           >
-            <div className="glass-card p-3 space-y-2 sticky top-20">
-              <div className="flex items-center justify-between px-1 pb-1 border-b border-white/15">
+            <div className="glass-card p-3 space-y-1.5 sticky top-18">
+              <div className="flex items-center justify-between px-1.5 pb-2 border-b border-slate-200">
                 {!uiPrefs.sidebarCollapsed && (
-                  <span className="text-xs font-bold text-sky-200 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Điều hướng
                   </span>
                 )}
@@ -395,7 +389,7 @@ export default function App() {
                   onClick={() =>
                     updateUIPrefs({ sidebarCollapsed: !uiPrefs.sidebarCollapsed })
                   }
-                  className="min-h-[38px] min-w-[38px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white ml-auto"
+                  className="min-h-[34px] min-w-[34px] rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 ml-auto"
                   title={uiPrefs.sidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
                 >
                   {uiPrefs.sidebarCollapsed ? (
@@ -416,23 +410,25 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full min-h-[48px] px-3.5 rounded-2xl text-sm font-bold flex items-center justify-between transition whitespace-nowrap shrink-0 relative ${
+                    className={`w-full min-h-[44px] px-3 rounded-xl text-sm font-semibold flex items-center justify-between transition whitespace-nowrap shrink-0 relative ${
                       isActive
-                        ? 'btn-accent'
-                        : 'bg-white/15 border border-white/35 text-white/95 hover:bg-white/30'
+                        ? 'glass-tab-active font-bold'
+                        : 'glass-tab-idle'
                     }`}
                     title={item.label}
                   >
-                    <span className="flex items-center gap-3">
-                      <Icon className="w-5 h-5 shrink-0" />
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4 shrink-0" />
                       {!uiPrefs.sidebarCollapsed && <span>{item.label}</span>}
                     </span>
                     {badge !== undefined && (
                       <span
-                        className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg ${
+                        className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
                           uiPrefs.sidebarCollapsed
-                            ? 'absolute -top-1 -right-1 bg-rose-500 text-white text-[10px]'
-                            : 'bg-rose-500/80 text-white'
+                            ? 'absolute -top-1 -right-1 bg-rose-600 text-white text-[10px]'
+                            : isActive
+                            ? 'bg-white/25 text-white'
+                            : 'bg-rose-100 text-rose-700'
                         }`}
                       >
                         {badge}
@@ -524,10 +520,18 @@ export default function App() {
                     setActiveTab('inspect');
                   }}
                   onNavigateTab={(tab, sId) => {
-                    if (sId) setHistorySiteFilter(sId);
+                    if (tab === 'history') {
+                      setHistorySiteFilter(sId || null);
+                    }
+                    if (tab === 'actions') {
+                      setActionsSiteFilter(sId || null);
+                    }
                     setActiveTab(tab);
                   }}
-                  onOpenManageSites={() => setShowSiteModal(true)}
+                  onOpenManageSites={(editSite?: Site) => {
+                    setInitialEditSite(editSite || null);
+                    setShowSiteModal(true);
+                  }}
                   onOpenManageItems={(s) => setManagingItemsSite(s)}
                   onRefresh={refreshAll}
                   onShowToast={showToast}
@@ -557,6 +561,7 @@ export default function App() {
                   actions={correctiveActions}
                   sites={sites}
                   userRole={profile.role}
+                  initialFilterSiteId={actionsSiteFilter}
                   onRefresh={refreshAll}
                   onShowToast={showToast}
                 />
@@ -604,9 +609,9 @@ export default function App() {
         </main>
       </div>
 
-      {/* MOBILE (<640px) FLOATING GLASS DOCK (Safe-area aware, >=48px touch targets) */}
+      {/* MOBILE (<640px) FLOATING DOCK */}
       {deviceType === 'mobile' && (
-        <nav className="fixed left-3 right-3 dock-safe-bottom z-40 glass-panel px-2 py-1.5 shadow-2xl">
+        <nav className="fixed left-3 right-3 dock-safe-bottom z-40 glass-panel px-2 py-1.5 shadow-xl">
           <div
             className="grid items-center gap-1"
             style={{
@@ -623,10 +628,10 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`min-h-[50px] flex flex-col items-center justify-center rounded-2xl relative transition ${
+                  className={`min-h-[50px] flex flex-col items-center justify-center rounded-xl relative transition ${
                     isActive
-                      ? 'btn-accent font-bold'
-                      : 'bg-white/15 border border-white/30 text-white/95 hover:bg-white/30 font-semibold'
+                      ? 'glass-tab-active font-bold'
+                      : 'glass-tab-idle font-semibold'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -634,7 +639,7 @@ export default function App() {
                     {item.label}
                   </span>
                   {badge !== undefined && (
-                    <span className="absolute top-1 right-2.5 bg-rose-500 text-white text-[10px] font-mono font-bold px-1.5 rounded-full">
+                    <span className="absolute top-1 right-2.5 bg-rose-600 text-white text-[10px] font-mono font-bold px-1.5 rounded-full">
                       {badge}
                     </span>
                   )}
@@ -650,10 +655,16 @@ export default function App() {
         <SiteManagementModal
           sites={sites}
           userRole={profile.role}
-          onClose={() => setShowSiteModal(false)}
+          initialEditSite={initialEditSite}
+          onClose={() => {
+            setShowSiteModal(false);
+            setInitialEditSite(null);
+          }}
           onSaved={refreshAll}
+          onNotify={showToast}
           onManageItems={(s) => {
             setShowSiteModal(false);
+            setInitialEditSite(null);
             setManagingItemsSite(s);
           }}
         />

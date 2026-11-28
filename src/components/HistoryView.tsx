@@ -259,17 +259,17 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       {/* Filter & Export Header */}
       <div className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/15 border border-white/45 backdrop-blur-md self-start">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl glass-tab-tray self-start">
             <button
               type="button"
               onClick={() => {
                 setTab('inspections');
                 setResultFilter('all');
               }}
-              className={`min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
                 tab === 'inspections'
-                  ? 'btn-accent text-white shadow'
-                  : 'text-white/95 hover:bg-white/25'
+                  ? 'glass-tab-active'
+                  : 'glass-tab-idle'
               }`}
             >
               <ClipboardCheck className="w-4 h-4" />
@@ -281,10 +281,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 setTab('washes');
                 setResultFilter('all');
               }}
-              className={`min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
                 tab === 'washes'
-                  ? 'btn-accent text-white shadow'
-                  : 'text-white/95 hover:bg-white/25'
+                  ? 'glass-tab-active'
+                  : 'glass-tab-idle'
               }`}
             >
               <Truck className="w-4 h-4" />

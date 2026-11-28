@@ -132,27 +132,22 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, extern
   };
 
   return (
-    <div className="biowash-mesh-bg w-full relative overflow-hidden flex items-center justify-center p-4 text-white">
-      {/* Crystal-Clear Pearl White & Sky Ambient Blobs */}
-      <div className="mesh-blob pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/40 blur-3xl animate-float-slow" />
-      <div className="mesh-blob pointer-events-none absolute top-1/4 -right-20 w-96 h-96 rounded-full bg-sky-200/40 blur-3xl animate-float-slow" />
-      <div className="mesh-blob pointer-events-none absolute -bottom-28 left-1/3 w-96 h-96 rounded-full bg-cyan-100/35 blur-3xl animate-float-slow" />
-
+    <div className="biowash-mesh-bg w-full relative overflow-hidden flex items-center justify-center p-4 text-slate-900">
       <div className="glass-card w-full max-w-md p-7 sm:p-9 relative z-10 space-y-6">
         <div className="flex flex-col items-center text-center space-y-3">
           <div className="w-24 h-24 rounded-2xl logo-3d-shimmer flex items-center justify-center p-2">
             <img
               src="/assets/aistudio/23-logo-thai-viet-corporation-removebg-preview__1__370dbc13.png"
-              alt="THÁI VIỆT CORPORATION Logo"
-              className="w-full h-full object-contain drop-shadow-md"
+              alt="THAI VIET CORPORATION Logo"
+              className="w-full h-full object-contain drop-shadow-sm"
             />
           </div>
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-white uppercase">
-              THÁI VIỆT CORPORATION
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 uppercase">
+              THAI VIET CORPORATION
             </h1>
-            <p className="text-xs sm:text-sm font-bold text-white/95 uppercase tracking-wide">
-              HỆ THỐNG GIÁM SÁT AN TOÀN SINH HỌC ĐIỂM RỬA XE
+            <p className="text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-wide">
+              Giám Sát An Toàn Sinh Học & Sát Khuẩn
             </p>
           </div>
         </div>

@@ -647,6 +647,21 @@ export const repository = {
     return newSite;
   },
 
+  async duplicateSite(sourceSite: Site): Promise<Site> {
+    const payload: Omit<Site, 'id'> = {
+      name: `${sourceSite.name} (Bản sao)`,
+      site_type: sourceSite.site_type,
+      address: sourceSite.address,
+      lat: sourceSite.lat,
+      lng: sourceSite.lng,
+      manager_name: sourceSite.manager_name,
+      manager_phone: sourceSite.manager_phone,
+      inspect_cycle_days: sourceSite.inspect_cycle_days || 7,
+      is_active: true,
+    };
+    return this.createSite(payload, sourceSite.id);
+  },
+
   async updateSite(siteId: string, payload: Partial<Omit<Site, 'id'>>): Promise<Site> {
     const { data, error } = await supabase
       .from('sites')

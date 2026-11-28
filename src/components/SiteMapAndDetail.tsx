@@ -320,9 +320,12 @@ export const SiteDetailView: React.FC<{
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[44px] min-w-[44px] rounded-2xl bg-slate-200/80 dark:bg-white/10 flex items-center justify-center hover:bg-teal-500/20 transition shrink-0"
+            title="Trở về tổng quan"
+            aria-label="Trở về tổng quan"
+            className="min-h-[44px] px-3.5 rounded-2xl glass-tool flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 hover:border-sky-400 transition shrink-0"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
+            <span>Trở về</span>
           </button>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -427,25 +430,37 @@ export const SiteDetailView: React.FC<{
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radarData} outerRadius="72%">
-                <PolarGrid stroke="rgba(148,163,184,0.3)" />
+                <defs>
+                  <radialGradient id="radar3DTeal" cx="50%" cy="50%" r="55%">
+                    <stop offset="0%" stopColor="#2dd4bf" stopOpacity={0.75} />
+                    <stop offset="100%" stopColor="#0d9488" stopOpacity={0.45} />
+                  </radialGradient>
+                  <radialGradient id="radar3DSky" cx="50%" cy="50%" r="55%">
+                    <stop offset="0%" stopColor="#7dd3fc" stopOpacity={0.55} />
+                    <stop offset="100%" stopColor="#0284c7" stopOpacity={0.22} />
+                  </radialGradient>
+                </defs>
+                <PolarGrid stroke="rgba(148,163,184,0.38)" />
                 <PolarAngleAxis
                   dataKey="group"
-                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  tick={{ fill: '#334155', fontSize: 11, fontWeight: 600 }}
                 />
-                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} />
+                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 10 }} />
                 <Radar
                   name="Kỳ trước"
                   dataKey="kyTruoc"
-                  stroke="#38bdf8"
-                  fill="#38bdf8"
-                  fillOpacity={0.2}
+                  stroke="#0284c7"
+                  strokeWidth={2}
+                  fill="url(#radar3DSky)"
+                  isAnimationActive={false}
                 />
                 <Radar
                   name="Kỳ này"
                   dataKey="kyNay"
-                  stroke="#14b8a6"
-                  fill="#14b8a6"
-                  fillOpacity={0.45}
+                  stroke="#0d9488"
+                  strokeWidth={2.5}
+                  fill="url(#radar3DTeal)"
+                  isAnimationActive={false}
                 />
                 <Tooltip />
               </RadarChart>
@@ -541,7 +556,7 @@ export const SiteDetailView: React.FC<{
         </div>
 
         {recent10Inspections.length === 0 ? (
-          <p className="text-xs text-white/70 py-4 text-center">
+          <p className="text-xs text-slate-500 py-4 text-center">
             Điểm này chưa có lịch sử hoàn tất kiểm tra.
           </p>
         ) : (
@@ -551,27 +566,27 @@ export const SiteDetailView: React.FC<{
               {recent10Inspections.map((ins) => (
                 <div
                   key={ins.id}
-                  className="p-3 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-between gap-2"
+                  className="p-3 rounded-2xl glass-tool flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-xs font-mono text-white/80">
+                    <div className="text-xs font-mono text-slate-500">
                       {new Date(ins.started_at).toLocaleString('vi-VN')}
                     </div>
-                    <div className="text-xs font-semibold text-white">
+                    <div className="text-xs font-semibold text-slate-900">
                       Người KT: {ins.inspector_name || '—'}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-mono font-bold text-white">
+                    <div className="text-sm font-mono font-bold text-slate-900">
                       {ins.score !== null ? `${Math.round(ins.score)}%` : '—'}
                     </div>
                     <div
                       className={`text-xs font-bold ${
                         ins.result === 'tot'
-                          ? 'text-emerald-300'
+                          ? 'text-emerald-700'
                           : ins.result === 'can_cai_thien'
-                          ? 'text-amber-300'
-                          : 'text-rose-300'
+                          ? 'text-amber-700'
+                          : 'text-rose-700'
                       }`}
                     >
                       {ins.result ? RESULT_LABELS[ins.result] : '—'}
@@ -583,33 +598,35 @@ export const SiteDetailView: React.FC<{
 
             {/* Tablet & Desktop (>=640px): Scrollable Table */}
             <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm text-white">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm text-slate-800">
                 <thead>
-                  <tr className="border-b border-white/20 text-white/75">
+                  <tr className="border-b border-slate-200 text-slate-500">
                     <th className="py-2.5 px-3">Thời gian</th>
                     <th className="py-2.5 px-3">Người kiểm tra</th>
                     <th className="py-2.5 px-3 text-right">Điểm số</th>
                     <th className="py-2.5 px-3">Xếp loại</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/15">
+                <tbody className="divide-y divide-slate-100">
                   {recent10Inspections.map((ins) => (
-                    <tr key={ins.id} className="hover:bg-white/10">
-                      <td className="py-2.5 px-3 font-mono tabular-nums">
+                    <tr key={ins.id} className="hover:bg-sky-50/50">
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-700">
                         {new Date(ins.started_at).toLocaleString('vi-VN')}
                       </td>
-                      <td className="py-2.5 px-3 font-medium">{ins.inspector_name || '—'}</td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold tabular-nums">
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {ins.inspector_name || '—'}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold tabular-nums text-slate-900">
                         {ins.score !== null ? `${Math.round(ins.score)}%` : '—'}
                       </td>
                       <td className="py-2.5 px-3 font-bold">
                         <span
                           className={
                             ins.result === 'tot'
-                              ? 'text-emerald-300'
+                              ? 'text-emerald-700'
                               : ins.result === 'can_cai_thien'
-                              ? 'text-amber-300'
-                              : 'text-rose-300'
+                              ? 'text-amber-700'
+                              : 'text-rose-700'
                           }
                         >
                           {ins.result ? RESULT_LABELS[ins.result] : '—'}
