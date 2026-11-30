@@ -583,3 +583,82 @@ html:not(.dark) .biowash-mesh-bg {
   border-radius: 1rem;
   z-index: 10;
 }
+
+/* ========================================================================== */
+/* OFFICIAL A4 PORTRAIT PRINT FORM (@media print)                             */
+/* ========================================================================== */
+.print-sheet-document {
+  font-family: 'Times New Roman', Times, 'Be Vietnam Pro', serif;
+  color: #111111;
+}
+
+.print-checklist-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.print-checklist-table th,
+.print-checklist-table td {
+  border: 1px solid #333333;
+  padding: 5px 6px;
+  vertical-align: middle;
+}
+
+.print-checklist-table thead {
+  display: table-header-group;
+}
+
+.print-checklist-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-group-row {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.print-footer-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+#print-only-portal {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 15mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #root,
+  .no-print {
+    display: none !important;
+  }
+
+  #print-only-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+

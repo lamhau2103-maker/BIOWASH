@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   ArrowDown,
@@ -14,6 +15,7 @@ import {
   MinusCircle,
   Play,
   Plus,
+  Printer,
   RotateCcw,
   Settings2,
   ShieldAlert,
@@ -40,6 +42,11 @@ import {
   VehicleWashStep,
 } from '../types/database';
 import { CircularGauge } from './CommonUI';
+import {
+  InspectionPrintPreviewModal,
+  InspectionPrintSheet,
+  usePreloadedLogoDataUrl,
+} from './InspectionPrintModal';
 
 const NEW_GROUP_OPTION_VALUE = '__NEW_GROUP__';
 
@@ -215,6 +222,10 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
   const [groupBusy, setGroupBusy] = useState<boolean>(false);
 
   const [completing, setCompleting] = useState(false);
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
+  const [printGeneralNote, setPrintGeneralNote] = useState('');
+  const [printedAt, setPrintedAt] = useState<Date>(() => new Date());
+  const logoDataUrl = usePreloadedLogoDataUrl();
 
   const siteActiveItems = useMemo(() => {
     if (!currentSite) return [];
@@ -395,6 +406,7 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
     let answered = 0;
     let passCount = 0;
     let failCount = 0;
+    let naCount = 0;
     let criticalFailCount = 0;
 
     siteActiveItems.forEach((it) => {
@@ -406,6 +418,7 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
         failCount++;
         if (it.is_critical) criticalFailCount++;
       }
+      if (d.status === 'na') naCount++;
     });
 
     const denom = passCount + failCount;
@@ -423,6 +436,7 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
       answered,
       passCount,
       failCount,
+      naCount,
       criticalFailCount,
       score,
       resultCategory,
@@ -1203,16 +1217,30 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
             </div>
           </div>
 
-          {/* Quick Add Bar (Admin Only) */}
-          {isAdmin && (
-            <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Action Toolbar above Checklist: Xuất phiếu in + Quick Add (Admin) */}
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {currentSite && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPrintedAt(new Date());
+                  setShowPrintPreview(true);
+                }}
+                className="min-h-[44px] px-4 rounded-xl glass-tool text-xs sm:text-sm font-bold flex items-center gap-1.5 transition hover:border-sky-400"
+              >
+                <Printer className="w-4 h-4 text-sky-600" />
+                <span>Xuất phiếu in</span>
+              </button>
+            )}
+
+            {isAdmin && (
               <button
                 type="button"
                 onClick={() => setShowQuickAdd((prev) => !prev)}
                 className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition ${
                   showQuickAdd
                     ? 'btn-accent'
-                    : 'bg-teal-500/15 border border-teal-400/30 text-teal-800 dark:text-teal-200 hover:bg-teal-500/25'
+                    : 'glass-tool border-teal-400/50 text-teal-800 hover:border-teal-500'
                 }`}
               >
                 <Plus className="w-4 h-4" />
@@ -1222,8 +1250,8 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
                     : 'Thêm nhanh hạng mục ngay tại hiện trường'}
                 </span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           {showQuickAdd && isAdmin && (
             <form onSubmit={handleQuickAddItem} className="glass-card rounded-2xl p-4 space-y-3">
@@ -2262,6 +2290,41 @@ export const InspectionView: React.FC<InspectionViewProps> = ({
           )}
         </div>
       )}
+
+      {/* Print Preview Modal + Native A4 Portrait Print Portal */}
+      {mode === 'dieu_kien' && currentSite && showPrintPreview && (
+        <InspectionPrintPreviewModal
+          site={currentSite}
+          inspectorName={profile.full_name}
+          groups={dynamicSiteGroups}
+          drafts={itemDrafts}
+          stats={stats}
+          generalNote={printGeneralNote}
+          onUpdateGeneralNote={setPrintGeneralNote}
+          printedAt={printedAt}
+          logoSrc={logoDataUrl}
+          onClose={() => setShowPrintPreview(false)}
+        />
+      )}
+
+      {mode === 'dieu_kien' &&
+        currentSite &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div id="print-only-portal">
+            <InspectionPrintSheet
+              site={currentSite}
+              inspectorName={profile.full_name}
+              groups={dynamicSiteGroups}
+              drafts={itemDrafts}
+              stats={stats}
+              generalNote={printGeneralNote}
+              printedAt={printedAt}
+              logoSrc={logoDataUrl}
+            />
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
